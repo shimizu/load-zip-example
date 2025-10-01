@@ -1,71 +1,70 @@
-# Deck.gl ミニマルテンプレート (React + Vite)
+# Deck.gl ZIPファイル読み込みサンプル
 
-このプロジェクトは、[Deck.gl](https://deck.gl/) アプリケーションを [React](https://react.dev/) と [Vite](https://vitejs.dev/) を使用して作成するための最小限のテンプレートです。OpenStreetMap タイルを使用した基本的な地図を表示します。
+loaders.glライブラリを使用してZIPファイル内のGeoJSONデータを読み込み、Deck.glで地図上に可視化するReactアプリケーションです。
 
-## 主な特徴
+## 概要
 
--   **Deck.gl**: WebGLを利用した高性能な地理空間情報可視化ライブラリ。
--   **React**: ユーザーインターフェース構築のためのライブラリ。
--   **Vite**: 高速な開発サーバーと最適化されたビルドツール。
--   **OpenStreetMap**: ベースマップタイルを提供。
--   **ESLint**: コードの静的解析ツール。
+このプロジェクトは、ZIPアーカイブに圧縮されたGeoJSONファイルを直接読み込み、インタラクティブなWebマップ上に表示するデモアプリケーションです。世界地図データを使用して地理的な視覚化を実現しています。
 
-## プロジェクト構成
+## 機能
 
--   `src/main.jsx`: アプリケーションのエントリーポイント。
--   `src/App.jsx`: Deck.glのキャンバスと初期ビューを設定するメインのReactコンポーネント。
--   `src/Layers/index.js`: マップレイヤーを定義 (現在はOpenStreetMapの`TileLayer`のみ)。
--   `index.html`: メインのHTMLファイル。
--   `package.json`: 依存関係とスクリプトをリスト化。
+- ZIPファイル内のGeoJSONデータの非同期読み込み
+- OpenStreetMapタイルをベースマップとして表示
+- インタラクティブな地図操作（ズーム、パン）
+- GeoJSONポリゴンの可視化（赤色の塗りつぶし、白色のアウトライン）
 
-## 利用開始方法
+## プロジェクト構造
 
-### 前提条件
+```
+├── src/
+│   ├── App.jsx              # メインアプリケーションコンポーネント
+│   ├── main.jsx             # Reactアプリケーションのエントリーポイント
+│   ├── index.css            # スタイルシート
+│   └── Layers/
+│       └── index.js         # Deck.glレイヤー定義
+├── public/
+│   └── data/
+│       └── world.zip        # 世界地図GeoJSONデータ（ZIP圧縮）
+├── package.json             # プロジェクト設定と依存関係
+├── vite.config.js           # Viteビルド設定
+└── index.html               # HTMLテンプレート
+```
 
--   [Node.js](https://nodejs.org/) (バージョン 18.x 以降を推奨)
--   [npm](https://www.npmjs.com/) (Node.jsに同梱)
 
 ### インストール
 
-1.  リポジトリをクローンします:
-    ```bash
-    git clone <リポジトリURL>
-    cd <リポジトリディレクトリ>
-    ```
-2.  依存関係をインストールします:
-    ```bash
-    npm install
-    ```
+```bash
+# 依存パッケージのインストール
+npm install
+```
 
 ### 開発サーバーの起動
 
-ホットモジュールリプレイスメント (HMR) を備えた開発サーバーを起動するには:
-
 ```bash
+# 開発サーバーを起動（デフォルト: http://localhost:5173）
 npm run dev
 ```
 
-通常、これによりウェブブラウザで `http://localhost:5173` にてアプリケーションが開かれます。
 
-### 本番環境向けビルド
+## コードの詳細
 
-最適化された本番環境向けビルドを作成するには:
+### ZIPファイルの読み込み処理 (src/App.jsx:22-38)
 
-```bash
-npm run build
+```javascript
+async function zipLoader(url, parser) {
+    // ZIPファイルをフェッチ
+    const r = await fetchFile(url);
+    
+    // ZipLoaderを使用してZIPアーカイブを読み込み
+    const zip = await load(r.body, ZipLoader);
+    
+    // ZIP内のファイル名でデータを取得
+    const worldData = zip["wold.geojson"];
+    
+    // GeoJSONLoaderでパース
+    const worldGeojson = await parse(worldData, parser);
+    
+    return worldGeojson;
+}
 ```
 
-出力ファイルは `dist` ディレクトリに格納されます。
-
-### リンティング
-
-コードのリンティングを実行するには:
-
-```bash
-npm run lint
-```
-
-## カスタマイズ
-
--   **地図表示**: `src/App.jsx` 内の `INITIAL_VIEW_STATE` を変更することで、デフォルトの緯度、経度、ズームレベルなどを変更できます。
--   **マップレイヤー**: `src/Layers/index.js` の `renderLayers` 関数を更新することで、レイヤーを追加・変更できます。Deck.glの様々なレイヤーについては[こちら](https://deck.gl/docs/api-reference/layers)を参照してください。
