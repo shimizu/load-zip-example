@@ -1,7 +1,20 @@
 import { BitmapLayer } from '@deck.gl/layers';
 import { TileLayer } from '@deck.gl/geo-layers';
+import {GeoJsonLayer} from '@deck.gl/layers';
+
 
 export function renderLayers(props) {
+
+    const {data} = props;
+
+    const geoJsonlayer = new GeoJsonLayer({
+        id: 'GeoJsonLayer',
+        data: data,
+        getFillColor: [255, 0, 0, 200],
+        getLineColor: [255, 255, 255, 255],
+    });
+
+
 
     //OSMタイルを読み込みベースマップとして表示
     const tileLayer = new TileLayer({
@@ -24,5 +37,5 @@ export function renderLayers(props) {
         }
     });
 
-    return [tileLayer];
+    return [tileLayer, geoJsonlayer];
 }

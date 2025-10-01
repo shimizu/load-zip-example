@@ -10,7 +10,9 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@loaders.gl/core": "^4.3.3",
+    "@loaders.gl/core": "^4.3.4",
+    "@loaders.gl/json": "^4.3.4",
+    "@loaders.gl/zip": "^4.3.4",
     "deck.gl": "^9.1.12",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
