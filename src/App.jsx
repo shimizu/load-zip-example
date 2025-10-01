@@ -3,7 +3,7 @@ import DeckGL from '@deck.gl/react';
 
 import { load, fetchFile, parse } from "@loaders.gl/core";
 import { ZipLoader } from "@loaders.gl/zip";
-import { _GeoJSONLoader as GeoJSONLoader } from "@loaders.gl/json";
+import { JSONLoader } from "@loaders.gl/json";
 
 import { renderLayers } from './Layers'
 
@@ -19,7 +19,7 @@ const INITIAL_VIEW_STATE = {
 };
 
 //zipをロードしてjsonにパースする関数
-async function  zipLoader(url, parser, setLoadReceived){
+async function  zipLoader(url, parser){
 
     //zipファイルをフェッチ
     const r = await fetchFile(url);
@@ -46,7 +46,7 @@ function App() {
    //zipファイルロード
   useEffect(() => {
     const  loadData =  async (url)=>{
-        const res = await zipLoader(url, GeoJSONLoader)
+        const res = await zipLoader(url, JSONLoader)
         setGeoJson(res)
     }
     
